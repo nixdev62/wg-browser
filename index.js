@@ -36,6 +36,80 @@ try {
   const __dirname = dirname(__filename);
 
   const app = express();
+  // Password gate (no external file)
+app.use((req, res, next) => {
+  // allow cookie check
+  if (req.headers.cookie && req.headers.cookie.includes("access=granted")) {
+    return next();
+  }
+
+  // allow static files (games, assets)
+  if (req.path.startsWith("/static")) {
+    return next();
+  }
+
+  // serve inline password page
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Access Required</title>
+      <style>
+        body {
+          background: #111;
+          color: white;
+          font-family: Arial, sans-serif;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+        }
+        input {
+          padding: 10px;
+          font-size: 18px;
+          margin-top: 10px;
+          border: none;
+          border-radius: 4px;
+        }
+        button {
+          padding: 10px 20px;
+          margin-top: 10px;
+          font-size: 18px;
+          cursor: pointer;
+          border: none;
+          border-radius: 4px;
+          background: #444;
+          color: white;
+        }
+      </style>
+    </head>
+    <body>
+
+      <h2>Enter Password</h2>
+      <input id="pw" type="password" placeholder="Password">
+      <button onclick="check()">Enter</button>
+
+      <script>
+        function check() {
+          const correct = "1212";
+          const input = document.getElementById("pw").value;
+
+          if (input === correct) {
+            document.cookie = "access=granted; path=/;";
+            window.location.reload();
+          } else {
+            alert("Wrong password");
+          }
+        }
+      </script>
+
+    </body>
+    </html>
+  `);
+});
+
   app.use("/epoxy/", express.static(epoxyPath));
   app.use("/baremux/", express.static(baremuxPath));
   app.use("/scram/", express.static(scramjetPath));
