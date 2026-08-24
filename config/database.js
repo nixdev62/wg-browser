@@ -1,7 +1,14 @@
 import { Sequelize } from "sequelize";
 import "dotenv/config";
 
-const sequelize = new Sequelize(process.env.POSTGRES_URL, {
+const dbUrl = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+if (!dbUrl) {
+  throw new Error(
+    "Missing database URL. Set POSTGRES_URL or DATABASE_URL in your .env file (copy EXAMPLE.env to .env and configure it).",
+  );
+}
+
+const sequelize = new Sequelize(dbUrl, {
   dialect: "postgres",
   logging: false, // Set to console.log to see SQL queries
   pool: {
